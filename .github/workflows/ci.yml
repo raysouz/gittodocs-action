@@ -17,3 +17,73 @@ jobs:
           persist-credentials: false
       - name: Unit, contract and run-engine tests (no secrets, no network calls)
         run: python3 -I -m unittest discover -s tests -t tests
+
+  # DIST-04-VAL (execution 10/14): the Action consumed by a workflow on hosted runners (native linux-amd64 and
+  # linux-arm64). Synthetic only: the DEV/PROD endpoints of this release are null and the trust stores are
+  # empty, so a real download is impossible and every authorized run must fail closed with exit 25
+  # (distribution_not_configured) before any network request. No secret, no real API key, no network target.
+  # The key below is a syntactically valid TEST value used by the unit tests; it is not a credential.
+  consumer-fail-closed:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    env:
+      SYNTHETIC_DEV_KEY: gtd_dev_abcdefghij234567_S3cr3tPartForTestsOnly0123456789abcdefghijk
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Record the native platform of this runner
+        run: |
+          echo "runner=${RUNNER_OS}/${RUNNER_ARCH} machine=$(uname -m)" | tee -a "$GITHUB_STEP_SUMMARY"
+          case "${RUNNER_ARCH}/$(uname -m)" in X64/x86_64|ARM64/aarch64) ;; *) echo '::error::not a native runner'; exit 1 ;; esac
+      - name: Consumer workspace with a .gittodocs.yaml (fingerprint before)
+        run: |
+          mkdir -p "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
+          git init -q && git config user.email ci@example.invalid && git config user.name ci
+          printf 'version: 1\nrepository_id: ci-consumer\n' >.gittodocs.yaml && git add . && git commit -qm init
+          { git rev-parse HEAD; git status --porcelain --ignored; } >"$RUNNER_TEMP/fp-before"
+      - name: Missing key with on-missing-key skip
+        id: skip
+        uses: ./
+        with:
+          on-missing-key: skip
+          environment: dev
+      - name: Authorized run against an unconfigured distribution (expected to fail closed)
+        id: closed
+        continue-on-error: true
+        uses: ./
+        with:
+          api-key: ${{ env.SYNTHETIC_DEV_KEY }}
+          environment: dev
+          engine-version: 0.21.0
+      - name: Exit code, outputs, logs and workspace integrity
+        env:
+          SKIPPED: ${{ steps.skip.outputs.skipped }}
+          CLOSED_OUTCOME: ${{ steps.closed.outcome }}
+          CLOSED_ENVIRONMENT: ${{ steps.closed.outputs.environment }}
+          CLOSED_RELEASE: ${{ steps.closed.outputs.release-id }}
+          CLOSED_OUTPUT_DIR: ${{ steps.closed.outputs.output-directory }}
+        run: |
+          set -u
+          [ "$SKIPPED" = true ] || { echo '::error::missing key was not skipped'; exit 1; }
+          [ "$CLOSED_OUTCOME" = failure ] || { echo "::error::expected failure, got $CLOSED_OUTCOME"; exit 1; }
+          [ "$CLOSED_ENVIRONMENT" = dev ] && [ -z "$CLOSED_RELEASE" ] && [ -z "$CLOSED_OUTPUT_DIR" ] \
+            || { echo '::error::a release or output directory was published by a failed run'; exit 1; }
+          # The same fetch, run directly, to read the exact exit code and the log (masked by the runner anyway).
+          set +e
+          env -i PATH=/usr/bin:/bin GITHUB_ACTIONS=true GITHUB_EVENT_NAME=push RUNNER_OS="$RUNNER_OS" \
+            RUNNER_ARCH="$RUNNER_ARCH" RUNNER_TEMP="$RUNNER_TEMP/direct" GITHUB_OUTPUT="$RUNNER_TEMP/direct.out" \
+            INPUT_API_KEY="$SYNTHETIC_DEV_KEY" INPUT_ENVIRONMENT=dev INPUT_ENGINE_VERSION=0.21.0 \
+            python3 -I src/gittodocs-action.py fetch >"$RUNNER_TEMP/direct.log" 2>&1
+          code=$?
+          set -e
+          [ "$code" = 25 ] || { echo "::error::expected exit 25, got $code"; exit 1; }
+          grep -q 'distribution_not_configured' "$RUNNER_TEMP/direct.log"
+          head -n 1 "$RUNNER_TEMP/direct.log" | grep -q '^::add-mask::gtd_dev_'
+          if tail -n +2 "$RUNNER_TEMP/direct.log" | grep -q 'S3cr3tPartForTestsOnly'; then echo '::error::key in log'; exit 1; fi
+          if grep -q 'X-Amz-Signature' "$RUNNER_TEMP/direct.log"; then echo '::error::presigned URL in log'; exit 1; fi
+          [ ! -e "$RUNNER_TEMP/direct/gittodocs-engine" ] || [ -z "$(ls -A "$RUNNER_TEMP/direct/gittodocs-engine")" ]
+          cd "$RUNNER_TEMP/consumer" && { git rev-parse HEAD; git status --porcelain --ignored; } | cmp - "$RUNNER_TEMP/fp-before"
+          echo "fail-closed exit=$code; consumer workspace untouched; key absent from logs" | tee -a "$GITHUB_STEP_SUMMARY"
