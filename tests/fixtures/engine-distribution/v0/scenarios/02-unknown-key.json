@@ -1,0 +1,43 @@
+{
+  "description": "Unknown API key: one generic 401, no retry.",
+  "context": {
+    "event": "push",
+    "fork": false,
+    "api_key": "gtd_test_abcdefghij234567_TESTsecretDoNotUse0123456789abcdefghijklmno",
+    "on_missing_key": "fail",
+    "runner_platform": "linux-amd64",
+    "wrapper_version": "1.0.0",
+    "engine_version": "0.20.0",
+    "now": "2026-11-26T12:00:00Z",
+    "run_id": "1",
+    "env": {
+      "GITTODOCS_API_KEY": "gtd_test_abcdefghij234567_TESTsecretDoNotUse0123456789abcdefghijklmno",
+      "GITTODOCS_STATE_API_TOKEN": "state-token-must-not-reach-the-engine",
+      "GITTODOCS_STATE_API_URL": "https://state.example.invalid",
+      "GITHUB_WORKSPACE": "/home/runner/work/app/app"
+    }
+  },
+  "authorization_responses": [
+    {
+      "status": 401,
+      "headers": {
+        "X-Request-Id": "req-srv"
+      },
+      "body": {
+        "type": "https://docs.example.invalid/problems/unauthenticated",
+        "title": "Authentication failed",
+        "status": 401,
+        "code": "unauthenticated",
+        "request_id": "req-srv"
+      }
+    }
+  ],
+  "download_responses": [],
+  "expected": {
+    "decision": "fail",
+    "exit_code": 21,
+    "error": "unauthenticated",
+    "authorization_calls": 1,
+    "downloads": 0
+  }
+}

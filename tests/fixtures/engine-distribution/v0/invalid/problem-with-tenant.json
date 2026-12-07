@@ -1,0 +1,12 @@
+{
+  "schema": "Problem",
+  "reason": "problems never reveal the tenant",
+  "expect_keyword": "additionalProperties",
+  "instance": {
+    "type": "about:blank",
+    "title": "License inactive",
+    "status": 403,
+    "code": "license_inactive",
+    "tenant_id": "ten_1"
+  }
+}

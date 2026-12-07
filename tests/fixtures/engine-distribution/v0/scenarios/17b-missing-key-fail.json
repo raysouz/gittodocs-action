@@ -1,0 +1,24 @@
+{
+  "description": "No secret and on-missing-key fail: fail before any request.",
+  "context": {
+    "event": "push",
+    "fork": false,
+    "api_key": null,
+    "on_missing_key": "fail",
+    "runner_platform": "linux-amd64",
+    "wrapper_version": "1.0.0",
+    "engine_version": "0.20.0",
+    "now": "2026-11-26T12:00:00Z",
+    "run_id": "1",
+    "env": {}
+  },
+  "authorization_responses": [],
+  "download_responses": [],
+  "expected": {
+    "decision": "fail",
+    "exit_code": 20,
+    "error": "missing_api_key",
+    "authorization_calls": 0,
+    "downloads": 0
+  }
+}

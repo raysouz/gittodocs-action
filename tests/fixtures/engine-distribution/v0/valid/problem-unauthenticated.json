@@ -1,0 +1,10 @@
+{
+  "schema": "Problem",
+  "instance": {
+    "type": "https://docs.example.invalid/problems/unauthenticated",
+    "title": "Authentication failed",
+    "status": 401,
+    "code": "unauthenticated",
+    "request_id": "req-0001"
+  }
+}

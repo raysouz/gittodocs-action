@@ -1,0 +1,39 @@
+{
+  "schema": "DownloadAuthorization",
+  "reason": "no customer repository metadata in the contract",
+  "expect_keyword": "additionalProperties",
+  "instance": {
+    "authorization_id": "dla_01JFD0TEST0000000000000001",
+    "issued_at": "2026-11-26T12:00:00Z",
+    "expires_at": "2026-11-26T12:05:00Z",
+    "release": {
+      "release_id": "rel_01JFD0TEST0000000000000020",
+      "product": "gittodocs-engine",
+      "version": "0.20.0",
+      "platform": "linux-amd64",
+      "status": "active",
+      "repository": "acme/payments"
+    },
+    "manifest": {
+      "encoding": "base64",
+      "signature": {
+        "algorithm": "ed25519",
+        "key_id": "gtd-release-0000-01",
+        "value": "uOVcXgCdN3IhMKO4VjdQu/tpMF5jWGxOzbw/GVG5mY7Rvo41QYadQpsI/3V2v3kLg3+2E4XLLH51w9D0kW00Aw=="
+      },
+      "content": "ewogICJtYW5pZmVzdF92ZXJzaW9uIjogMSwKICAicHJvZHVjdCI6ICJnaXR0b2RvY3MtZW5naW5lIiwKICAicmVsZWFzZV9pZCI6ICJyZWxfMDFKRkQwVEVTVDAwMDAwMDAwMDAwMDAwMjAiLAogICJ2ZXJzaW9uIjogIjAuMjAuMCIsCiAgInNvdXJjZV9jb21taXQiOiAiNmU5MjEwZDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsCiAgImNyZWF0ZWRfYXQiOiAiMjAyNi0xMS0yNlQwMDowMDowMFoiLAogICJjb21wb25lbnRzIjogeyJhbmFseXplciI6ICIwLjIwLjAiLCAiZ2VuZXJhdG9yIjogIjEuMTkuMCIsICJzdGF0ZV9hcGlfY29udHJhY3QiOiAidjAifSwKICAiY29tcGF0aWJpbGl0eSI6IHsibWluX3dyYXBwZXJfdmVyc2lvbiI6ICIxLjAuMCIsICJkaXN0cmlidXRpb25fY29udHJhY3QiOiAwfSwKICAic2lnbmluZyI6IHsiYWxnb3JpdGhtIjogImVkMjU1MTkiLCAia2V5X2lkIjogImd0ZC1yZWxlYXNlLTAwMDAtMDEifSwKICAiYXJ0aWZhY3RzIjogWwogICAgeyJwbGF0Zm9ybSI6ICJsaW51eC1hbWQ2NCIsICJuYW1lIjogImdpdHRvZG9jcy1lbmdpbmUtMC4yMC4wLWxpbnV4LWFtZDY0LnRhci5neiIsICJmb3JtYXQiOiAidGFyLmd6IiwgInNpemUiOiA3MCwgInNoYTI1NiI6ICJjNDM4Y2ZjZGJmMTQ2OWRiM2M5NzgyMDJkYTk4ZDU2ODlkNjRmMDBmZWM2YzJiM2UxYWE1NTQzNWZjNmNjNjBiIiwgImVudHJ5cG9pbnQiOiAiZ2l0dG9kb2NzIn0sCiAgICB7InBsYXRmb3JtIjogImxpbnV4LWFybTY0IiwgIm5hbWUiOiAiZ2l0dG9kb2NzLWVuZ2luZS0wLjIwLjAtbGludXgtYXJtNjQudGFyLmd6IiwgImZvcm1hdCI6ICJ0YXIuZ3oiLCAic2l6ZSI6IDcwLCAic2hhMjU2IjogIjhmNGY0NGNlYjg0ZmJkNzAwMTg2ZGRlZGU0MzQzMDQ1NjkzZDdjZmZkYzA0MmU3MDhhOWIwZDJlNGVmMTI0MTEiLCAiZW50cnlwb2ludCI6ICJnaXR0b2RvY3MifQogIF0KfQo="
+    },
+    "download": {
+      "method": "GET",
+      "url": "https://artifacts.example.invalid/releases/rel_01JFD0TEST0000000000000020/gittodocs-engine-0.20.0-linux-amd64.tar.gz?X-Amz-Expires=300&X-Amz-Signature=0123abcd",
+      "expires_at": "2026-11-26T12:05:00Z"
+    },
+    "entitlement": {
+      "license_status": "active",
+      "license_expires_at": "2027-01-01T00:00:00Z",
+      "features": [
+        "architecture.docs"
+      ]
+    }
+  }
+}

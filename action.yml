@@ -1,0 +1,142 @@
+name: Git-to-Docs Architecture Engine (M1)
+description: >-
+  Downloads the Git-to-Docs M1 Architecture Engine authorized for your API key, verifies its signed
+  manifest (Ed25519, pinned keys), size and SHA-256, and runs it OFFLINE on this runner to generate
+  architecture documentation and reports as workflow artifacts. Your source code, graphs and
+  documentation never leave the runner.
+author: Git-to-Docs
+branding:
+  icon: layers
+  color: purple
+
+inputs:
+  api-key:
+    description: Git-to-Docs API key. Pass a secret, e.g. secrets.GITTODOCS_API_KEY. It is masked, sent only to the Distribution API of the selected environment and never given to the engine.
+    required: false
+    default: ""
+  environment:
+    description: Git-to-Docs environment, dev or prod (default prod). There is no fallback between environments; a key of another environment is refused before any request.
+    required: false
+    default: prod
+  engine-version:
+    description: Engine version, exact X.Y.Z (recommended) or latest. Independent of the Action version.
+    required: false
+    default: latest
+  on-missing-key:
+    description: skip or fail when api-key is empty. Default skip on pull_request (forks receive no secrets), fail on other events.
+    required: false
+    default: ""
+  working-directory:
+    description: Repository to analyze, relative to GITHUB_WORKSPACE (must contain .gittodocs.yaml)
+    required: false
+    default: .
+  output-directory:
+    description: Where documentation and reports are written; must be outside the repository (default RUNNER_TEMP/gittodocs)
+    required: false
+    default: ""
+  language:
+    description: Documentation language (pt-BR or en; default from .gittodocs.yaml, else pt-BR)
+    required: false
+    default: ""
+  icons:
+    description: Icons of architecture-beta diagrams (logos or builtin; default from .gittodocs.yaml, else logos)
+    required: false
+    default: ""
+  strict:
+    description: Treat validation warnings as failures
+    required: false
+    default: "false"
+  fail-on-invalid:
+    description: Fail the step when the validation reports an invalid result
+    required: false
+    default: "true"
+  upload-artifact:
+    description: Upload the output directory as a workflow artifact
+    required: false
+    default: "true"
+  artifact-name:
+    description: Name of the uploaded artifact
+    required: false
+    default: gittodocs-architecture
+  retention-days:
+    description: Artifact retention in days (0 = repository default)
+    required: false
+    default: "0"
+
+outputs:
+  skipped:
+    description: true when the analysis was skipped because api-key was empty and on-missing-key is skip
+    value: ${{ steps.fetch.outputs.skipped }}
+  environment:
+    description: Git-to-Docs environment used (dev or prod)
+    value: ${{ steps.fetch.outputs.environment }}
+  engine-version:
+    description: Engine version that ran
+    value: ${{ steps.fetch.outputs.engine-version }}
+  release-id:
+    description: Immutable release id of the engine that ran
+    value: ${{ steps.fetch.outputs.release-id }}
+  valid:
+    description: Result of the validation (true/false)
+    value: ${{ steps.analyze.outputs.valid }}
+  has-architectural-changes:
+    description: Whether the diff against the base found architectural changes (true/false/unknown)
+    value: ${{ steps.analyze.outputs.has-architectural-changes }}
+  output-directory:
+    description: Directory with docs/ and the reports
+    value: ${{ steps.analyze.outputs.output-directory }}
+  report:
+    description: Path of report.json
+    value: ${{ steps.analyze.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    # Inputs reach the scripts only through env (never interpolated into a shell script).
+    - name: Authorize, download and verify the engine
+      id: fetch
+      shell: bash
+      env:
+        INPUT_API_KEY: ${{ inputs.api-key }}
+        INPUT_ENVIRONMENT: ${{ inputs.environment }}
+        INPUT_ENGINE_VERSION: ${{ inputs.engine-version }}
+        INPUT_ON_MISSING_KEY: ${{ inputs.on-missing-key }}
+      run: python3 -I "$GITHUB_ACTION_PATH/src/gittodocs-action.py" fetch
+
+    - name: Analyze architecture (offline)
+      id: analyze
+      if: steps.fetch.outputs.skipped != 'true'
+      shell: bash
+      env:
+        GITTODOCS_BIN: ${{ steps.fetch.outputs.engine-path }}
+        GITTODOCS_ENVIRONMENT: ${{ steps.fetch.outputs.environment }}
+        GITTODOCS_ENGINE_VERSION: ${{ steps.fetch.outputs.engine-version }}
+        GITTODOCS_RELEASE_ID: ${{ steps.fetch.outputs.release-id }}
+        GITTODOCS_WRAPPER_VERSION: ${{ steps.fetch.outputs.wrapper-version }}
+        INPUT_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+        INPUT_OUTPUT_DIRECTORY: ${{ inputs.output-directory }}
+        INPUT_LANGUAGE: ${{ inputs.language }}
+        INPUT_ICONS: ${{ inputs.icons }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_FAIL_ON_INVALID: ${{ inputs.fail-on-invalid }}
+        ACTION_REF: ${{ github.action_ref }}
+        ACTION_REPOSITORY: ${{ github.action_repository }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/run-engine.sh"
+
+    - name: Check outputs for the API key before upload
+      id: guard
+      if: always() && steps.analyze.outputs.output-directory != ''
+      shell: bash
+      env:
+        INPUT_API_KEY: ${{ inputs.api-key }}
+        GITTODOCS_OUTPUT_DIRECTORY: ${{ steps.analyze.outputs.output-directory }}
+      run: python3 -I "$GITHUB_ACTION_PATH/src/gittodocs-action.py" guard
+
+    - name: Upload documentation and reports
+      if: always() && inputs.upload-artifact == 'true' && steps.analyze.outputs.output-directory != '' && steps.guard.outcome == 'success'
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.analyze.outputs.output-directory }}
+        retention-days: ${{ inputs.retention-days }}
+        if-no-files-found: error

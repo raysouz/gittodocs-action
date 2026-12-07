@@ -1,0 +1,21 @@
+# Weekly documentation on both supported runner architectures (Linux X64 and ARM64).
+name: architecture-weekly
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docs:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: raysouz/gittodocs-action@v1
+        with:
+          api-key: ${{ secrets.GITTODOCS_API_KEY }}
+          engine-version: 0.21.0
+          artifact-name: gittodocs-${{ matrix.runner }}

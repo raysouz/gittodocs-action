@@ -1,0 +1,6 @@
+{
+  "schema": "gittodocs.action.trust-store.v1",
+  "environment": "prod",
+  "_comment": "Production release signing keys (OD-6). Empty: production distribution is closed (ADR-0030 D-2). DEV and test keys are never accepted here.",
+  "keys": {}
+}

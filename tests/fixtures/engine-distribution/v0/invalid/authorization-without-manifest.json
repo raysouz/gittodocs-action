@@ -1,0 +1,29 @@
+{
+  "schema": "DownloadAuthorization",
+  "reason": "the signed manifest is mandatory",
+  "expect_keyword": "required",
+  "instance": {
+    "authorization_id": "dla_01JFD0TEST0000000000000001",
+    "issued_at": "2026-11-26T12:00:00Z",
+    "expires_at": "2026-11-26T12:05:00Z",
+    "release": {
+      "release_id": "rel_01JFD0TEST0000000000000020",
+      "product": "gittodocs-engine",
+      "version": "0.20.0",
+      "platform": "linux-amd64",
+      "status": "active"
+    },
+    "download": {
+      "method": "GET",
+      "url": "https://artifacts.example.invalid/releases/rel_01JFD0TEST0000000000000020/gittodocs-engine-0.20.0-linux-amd64.tar.gz?X-Amz-Expires=300&X-Amz-Signature=0123abcd",
+      "expires_at": "2026-11-26T12:05:00Z"
+    },
+    "entitlement": {
+      "license_status": "active",
+      "license_expires_at": "2027-01-01T00:00:00Z",
+      "features": [
+        "architecture.docs"
+      ]
+    }
+  }
+}

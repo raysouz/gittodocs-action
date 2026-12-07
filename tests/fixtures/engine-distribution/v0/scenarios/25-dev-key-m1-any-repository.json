@@ -1,0 +1,80 @@
+{
+  "description": "DEV key (gtd_dev_) granted M1 download+execute, no expiry, repository scope any: authorized for gittodocs-engine, verified and run offline.",
+  "context": {
+    "event": "push",
+    "fork": false,
+    "api_key": "gtd_dev_abcdefghij234567_TESTsecretDoNotUseDEV0123456789abcdefghijkl",
+    "on_missing_key": "fail",
+    "runner_platform": "linux-amd64",
+    "wrapper_version": "1.0.0",
+    "engine_version": "0.20.0",
+    "now": "2026-11-26T12:00:00Z",
+    "run_id": "1",
+    "env": {
+      "GITTODOCS_API_KEY": "gtd_dev_abcdefghij234567_TESTsecretDoNotUseDEV0123456789abcdefghijkl",
+      "GITTODOCS_STATE_API_TOKEN": "state-token-must-not-reach-the-engine",
+      "GITTODOCS_STATE_API_URL": "https://state.example.invalid",
+      "GITHUB_WORKSPACE": "/home/runner/work/app/app"
+    },
+    "product": "gittodocs-engine"
+  },
+  "authorization_responses": [
+    {
+      "status": 200,
+      "headers": {
+        "Cache-Control": "no-store",
+        "Gittodocs-Contract-Version": "0",
+        "X-Request-Id": "req-0001-1"
+      },
+      "body": {
+        "authorization_id": "dla_01JFD0TEST0000000000000001",
+        "issued_at": "2026-11-26T12:00:00Z",
+        "expires_at": "2026-11-26T12:05:00Z",
+        "release": {
+          "release_id": "rel_01JFD0TEST0000000000000020",
+          "product": "gittodocs-engine",
+          "version": "0.20.0",
+          "platform": "linux-amd64",
+          "status": "active"
+        },
+        "manifest": {
+          "encoding": "base64",
+          "content_file": "support/manifest-0.20.0.json",
+          "signature": {
+            "algorithm": "ed25519",
+            "key_id": "gtd-release-0000-01",
+            "value": "uOVcXgCdN3IhMKO4VjdQu/tpMF5jWGxOzbw/GVG5mY7Rvo41QYadQpsI/3V2v3kLg3+2E4XLLH51w9D0kW00Aw=="
+          }
+        },
+        "download": {
+          "method": "GET",
+          "url": "https://artifacts.example.invalid/releases/rel_01JFD0TEST0000000000000020/gittodocs-engine-0.20.0-linux-amd64.tar.gz?X-Amz-Expires=300&X-Amz-Signature=0123abcd",
+          "expires_at": "2026-11-26T12:05:00Z"
+        },
+        "entitlement": {
+          "product": "gittodocs-engine",
+          "rights": [
+            "download",
+            "execute"
+          ],
+          "license_status": "active",
+          "features": [
+            "architecture.docs"
+          ]
+        }
+      }
+    }
+  ],
+  "download_responses": [
+    {
+      "status": 200,
+      "content_file": "support/artifact-0.20.0-linux-amd64.bin"
+    }
+  ],
+  "expected": {
+    "decision": "run",
+    "exit_code": 0,
+    "authorization_calls": 1,
+    "downloads": 1
+  }
+}
