@@ -1,0 +1,10 @@
+{
+  "schema": "Problem",
+  "instance": {
+    "type": "https://docs.example.invalid/problems/product_not_entitled",
+    "title": "Product not entitled",
+    "status": 403,
+    "code": "product_not_entitled",
+    "request_id": "req-0001"
+  }
+}

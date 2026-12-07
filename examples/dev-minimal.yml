@@ -1,0 +1,21 @@
+# Minimal run against the Git-to-Docs DEV environment (explicit environment: dev is required: the
+# default is prod and there is no fallback). Use a DEV key (gtd_dev_...) stored as GITTODOCS_API_KEY.
+name: architecture-dev
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: raysouz/gittodocs-action@v1
+        with:
+          api-key: ${{ secrets.GITTODOCS_API_KEY }}
+          environment: dev
+          engine-version: 0.21.0

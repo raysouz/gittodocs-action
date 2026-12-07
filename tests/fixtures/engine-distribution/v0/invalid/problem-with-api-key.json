@@ -1,0 +1,12 @@
+{
+  "schema": "Problem",
+  "reason": "problems never carry the key",
+  "expect_keyword": "additionalProperties",
+  "instance": {
+    "type": "about:blank",
+    "title": "Authentication failed",
+    "status": 401,
+    "code": "unauthenticated",
+    "api_key": "gtd_live_x"
+  }
+}

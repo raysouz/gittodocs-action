@@ -1,0 +1,13 @@
+{
+  "schema": "Problem",
+  "instance": {
+    "type": "about:blank",
+    "title": "Platform not supported",
+    "status": 422,
+    "code": "platform_unsupported",
+    "supported_platforms": [
+      "linux-amd64",
+      "linux-arm64"
+    ]
+  }
+}

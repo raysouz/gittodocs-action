@@ -1,0 +1,4 @@
+{
+  "_comment": "TEST public keys pinned by the reference wrapper of the contract tests. Seeds are public in DIST-01 fixtures: these keys sign nothing real and must never be pinned by a product.",
+  "gtd-release-0000-01": "+bieUDEjYJeYSs3H7KfXCQVL6VVrp5cz+yd6HCDMy+c="
+}

@@ -1,0 +1,5 @@
+repository: raysouz/gittodocs-contracts
+commit: 382f50a5310a309be2a9e5246f8b01461b33deea
+contract: gittodocs.identity-licensing.engine-distribution.api.v0
+paths: tests/fixtures/engine-distribution/v0/{scenarios,support,valid,invalid}
+note: test fixtures only (test signing key gtd-release-0000-01, never pinned in trust/); update by a reviewed change that regenerates SHA256SUMS.

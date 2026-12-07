@@ -1,0 +1,30 @@
+# Production (default environment). Pin the engine version; upgrade it independently of the Action.
+# For the strongest guarantee pin the Action by commit SHA with the tag as a comment.
+name: architecture
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: gittodocs
+        uses: raysouz/gittodocs-action@v1
+        with:
+          api-key: ${{ secrets.GITTODOCS_API_KEY }}
+          engine-version: 0.21.0
+          artifact-name: architecture-${{ github.run_id }}
+          retention-days: "14"
+      - name: Use the outputs
+        if: steps.gittodocs.outputs.skipped != 'true'
+        env:
+          VALID: ${{ steps.gittodocs.outputs.valid }}
+          CHANGES: ${{ steps.gittodocs.outputs.has-architectural-changes }}
+          ENGINE: ${{ steps.gittodocs.outputs.engine-version }}
+        run: echo "engine $ENGINE valid=$VALID architectural-changes=$CHANGES"

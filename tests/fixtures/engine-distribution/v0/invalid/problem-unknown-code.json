@@ -1,0 +1,11 @@
+{
+  "schema": "Problem",
+  "reason": "codes are a closed list",
+  "expect_keyword": "enum",
+  "instance": {
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "code": "conflict"
+  }
+}

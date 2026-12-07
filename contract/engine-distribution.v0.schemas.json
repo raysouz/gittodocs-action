@@ -1,0 +1,479 @@
+{
+  "components": {
+    "schemas": {
+      "Artifact": {
+        "additionalProperties": false,
+        "properties": {
+          "entrypoint": {
+            "const": "gittodocs",
+            "description": "Path of the executable inside the archive.",
+            "type": "string"
+          },
+          "format": {
+            "const": "tar.gz",
+            "type": "string"
+          },
+          "name": {
+            "pattern": "^gittodocs-engine-(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-linux-(amd64|arm64)\\.tar\\.gz$",
+            "type": "string"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "sha256": {
+            "$ref": "#/components/schemas/Sha256"
+          },
+          "size": {
+            "maximum": 268435456,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "platform",
+          "name",
+          "format",
+          "size",
+          "sha256",
+          "entrypoint"
+        ],
+        "type": "object"
+      },
+      "DownloadAuthorization": {
+        "additionalProperties": false,
+        "properties": {
+          "authorization_id": {
+            "description": "Audit identifier of this authorization (not a credential).",
+            "pattern": "^dla_[0-9A-HJKMNP-TV-Z]{26}$",
+            "type": "string"
+          },
+          "download": {
+            "$ref": "#/components/schemas/DownloadUrl"
+          },
+          "entitlement": {
+            "$ref": "#/components/schemas/Entitlement"
+          },
+          "expires_at": {
+            "description": "Same as `download.expires_at`; at most 300 seconds after `issued_at`.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "issued_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/SignedManifest"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/components/schemas/Notice"
+            },
+            "maxItems": 8,
+            "type": "array"
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseRef"
+          }
+        },
+        "required": [
+          "authorization_id",
+          "issued_at",
+          "expires_at",
+          "release",
+          "manifest",
+          "download"
+        ],
+        "type": "object"
+      },
+      "DownloadUrl": {
+        "additionalProperties": false,
+        "description": "Short-lived pre-signed URL of the private artifact (one object, GET only). It is\nnot an AWS credential, carries no API key, must not be logged and expires at\n`expires_at`. Size and digest come from the signed manifest, never from here.\n",
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "method": {
+            "const": "GET",
+            "type": "string"
+          },
+          "url": {
+            "format": "uri",
+            "maxLength": 4096,
+            "pattern": "^https://",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "url",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "Entitlement": {
+        "additionalProperties": false,
+        "description": "Informational (wrapper notices). Engine feature enforcement is out of scope of\nDIST. `rights` are those the key holds for the requested product; the\nauthorization itself already proves `download` and `execute`. Absent\n`key_expires_at` means the key has no expiry. Never carries the key repository\nscope, tenant or license identifiers.\n",
+        "properties": {
+          "features": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+              "type": "string"
+            },
+            "maxItems": 32,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "key_expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "license_expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "license_status": {
+            "enum": [
+              "active",
+              "grace"
+            ],
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/Product"
+          },
+          "rights": {
+            "items": {
+              "$ref": "#/components/schemas/Right"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "Notice": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "release_deprecated",
+              "license_expiring",
+              "key_expiring",
+              "wrapper_outdated"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 256,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "Platform": {
+        "enum": [
+          "linux-amd64",
+          "linux-arm64"
+        ],
+        "type": "string"
+      },
+      "Problem": {
+        "additionalProperties": false,
+        "description": "RFC 9457 problem details. Never carries the API key, the tenant, license\nidentifiers, internal ids, stack traces or storage locations.\n",
+        "properties": {
+          "code": {
+            "enum": [
+              "invalid_request",
+              "unauthenticated",
+              "forbidden",
+              "license_inactive",
+              "version_not_entitled",
+              "release_not_found",
+              "release_revoked",
+              "platform_unsupported",
+              "wrapper_unsupported",
+              "rate_limited",
+              "internal_error",
+              "service_unavailable",
+              "artifact_unavailable",
+              "product_not_found",
+              "product_not_entitled",
+              "repository_not_entitled"
+            ],
+            "type": "string"
+          },
+          "detail": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "min_wrapper_version": {
+            "$ref": "#/components/schemas/SemVer"
+          },
+          "request_id": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "status": {
+            "maximum": 599,
+            "minimum": 400,
+            "type": "integer"
+          },
+          "supported_platforms": {
+            "items": {
+              "$ref": "#/components/schemas/Platform"
+            },
+            "maxItems": 8,
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "type": {
+            "format": "uri-reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "type": "object"
+      },
+      "Product": {
+        "description": "Product distributed by this contract major (`x-gittodocs-products.distributed`); v0 serves only M1.",
+        "enum": [
+          "gittodocs-engine"
+        ],
+        "type": "string"
+      },
+      "ReleaseId": {
+        "description": "Immutable release identifier (ULID).",
+        "pattern": "^rel_[0-9A-HJKMNP-TV-Z]{26}$",
+        "type": "string"
+      },
+      "ReleaseManifest": {
+        "additionalProperties": false,
+        "description": "`manifest.json` of an immutable release, produced and signed by the release\npipeline (DIST-02) and served verbatim inside `SignedManifest`. Never edited\nafter signing: a correction is a new release.\n",
+        "properties": {
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/Artifact"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          },
+          "compatibility": {
+            "additionalProperties": false,
+            "properties": {
+              "distribution_contract": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "min_wrapper_version": {
+                "$ref": "#/components/schemas/SemVer"
+              }
+            },
+            "required": [
+              "min_wrapper_version",
+              "distribution_contract"
+            ],
+            "type": "object"
+          },
+          "components": {
+            "additionalProperties": false,
+            "properties": {
+              "analyzer": {
+                "$ref": "#/components/schemas/SemVer"
+              },
+              "generator": {
+                "$ref": "#/components/schemas/SemVer"
+              },
+              "state_api_contract": {
+                "pattern": "^v[0-9]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "analyzer",
+              "generator",
+              "state_api_contract"
+            ],
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "manifest_version": {
+            "const": 1,
+            "type": "integer"
+          },
+          "product": {
+            "const": "gittodocs-engine",
+            "type": "string"
+          },
+          "release_id": {
+            "$ref": "#/components/schemas/ReleaseId"
+          },
+          "signing": {
+            "additionalProperties": false,
+            "properties": {
+              "algorithm": {
+                "const": "ed25519",
+                "type": "string"
+              },
+              "key_id": {
+                "pattern": "^gtd-release-[0-9]{4}-[0-9]{2}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "algorithm",
+              "key_id"
+            ],
+            "type": "object"
+          },
+          "source_commit": {
+            "pattern": "^[0-9a-f]{40}$",
+            "type": "string"
+          },
+          "version": {
+            "$ref": "#/components/schemas/SemVer"
+          }
+        },
+        "required": [
+          "manifest_version",
+          "product",
+          "release_id",
+          "version",
+          "source_commit",
+          "created_at",
+          "components",
+          "compatibility",
+          "signing",
+          "artifacts"
+        ],
+        "type": "object"
+      },
+      "ReleaseRef": {
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "product": {
+            "$ref": "#/components/schemas/Product",
+            "description": "Always the product of the request path; the wrapper rejects a mismatch."
+          },
+          "release_id": {
+            "$ref": "#/components/schemas/ReleaseId"
+          },
+          "status": {
+            "description": "Revoked releases are never authorized (410).",
+            "enum": [
+              "active",
+              "deprecated"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "$ref": "#/components/schemas/SemVer"
+          }
+        },
+        "required": [
+          "release_id",
+          "product",
+          "version",
+          "platform",
+          "status"
+        ],
+        "type": "object"
+      },
+      "Right": {
+        "enum": [
+          "download",
+          "execute"
+        ],
+        "type": "string"
+      },
+      "SemVer": {
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+        "type": "string"
+      },
+      "Sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "Signature": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "const": "ed25519",
+            "type": "string"
+          },
+          "key_id": {
+            "description": "Release signing key; pinned public keys are listed by id in the wrapper.",
+            "pattern": "^gtd-release-[0-9]{4}-[0-9]{2}$",
+            "type": "string"
+          },
+          "value": {
+            "contentEncoding": "base64",
+            "description": "64-byte Ed25519 signature, base64 (88 characters).",
+            "pattern": "^[A-Za-z0-9+/]{86}==$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "algorithm",
+          "key_id",
+          "value"
+        ],
+        "type": "object"
+      },
+      "SignedManifest": {
+        "additionalProperties": false,
+        "description": "The exact bytes of the release's `manifest.json` (base64) and their detached\nEd25519 signature. The wrapper verifies the signature over the decoded bytes with\nthe public key `key_id` pinned in the wrapper, then parses the bytes as a\n`ReleaseManifest`. A manifest whose signature does not verify is never used.\n",
+        "properties": {
+          "content": {
+            "contentEncoding": "base64",
+            "maxLength": 65536,
+            "minLength": 4,
+            "type": "string"
+          },
+          "encoding": {
+            "const": "base64",
+            "type": "string"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "required": [
+          "encoding",
+          "content",
+          "signature"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "x-gittodocs-contract-id": "gittodocs.identity-licensing.engine-distribution.api.v0",
+  "x-gittodocs-source": {
+    "commit": "382f50a5310a309be2a9e5246f8b01461b33deea",
+    "path": "openapi/engine-distribution/v0/openapi.yaml",
+    "repository": "raysouz/gittodocs-contracts",
+    "sha256": "7b550498330ff93b4a333839dc45d12be13fcbdbdd59299568ff1fac874a5459"
+  }
+}

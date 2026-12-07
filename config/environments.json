@@ -1,0 +1,18 @@
+{
+  "schema": "gittodocs.action.environments.v1",
+  "_comment": "Pinned per environment and changed only by a reviewed release of this Action. endpoint null means the Distribution API of that environment is not published yet: the Action fails closed (exit 25) and never falls back to the other environment. artifact_hosts lists the exact HTTPS hosts allowed for pre-signed download URLs.",
+  "environments": {
+    "dev": {
+      "endpoint": null,
+      "key_prefixes": ["gtd_dev_", "gtd_test_"],
+      "trust_store": "trust/dev.json",
+      "artifact_hosts": []
+    },
+    "prod": {
+      "endpoint": null,
+      "key_prefixes": ["gtd_live_"],
+      "trust_store": "trust/prod.json",
+      "artifact_hosts": []
+    }
+  }
+}

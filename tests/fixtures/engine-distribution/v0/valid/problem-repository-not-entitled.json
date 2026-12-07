@@ -1,0 +1,10 @@
+{
+  "schema": "Problem",
+  "instance": {
+    "type": "https://docs.example.invalid/problems/repository_not_entitled",
+    "title": "Repository not entitled",
+    "status": 403,
+    "code": "repository_not_entitled",
+    "request_id": "req-0001"
+  }
+}

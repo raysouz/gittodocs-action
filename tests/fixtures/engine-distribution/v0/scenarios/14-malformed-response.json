@@ -1,0 +1,63 @@
+{
+  "description": "200 without the signed manifest: incompatible response, nothing downloaded.",
+  "context": {
+    "event": "push",
+    "fork": false,
+    "api_key": "gtd_test_abcdefghij234567_TESTsecretDoNotUse0123456789abcdefghijklmno",
+    "on_missing_key": "fail",
+    "runner_platform": "linux-amd64",
+    "wrapper_version": "1.0.0",
+    "engine_version": "0.20.0",
+    "now": "2026-11-26T12:00:00Z",
+    "run_id": "1",
+    "env": {
+      "GITTODOCS_API_KEY": "gtd_test_abcdefghij234567_TESTsecretDoNotUse0123456789abcdefghijklmno",
+      "GITTODOCS_STATE_API_TOKEN": "state-token-must-not-reach-the-engine",
+      "GITTODOCS_STATE_API_URL": "https://state.example.invalid",
+      "GITHUB_WORKSPACE": "/home/runner/work/app/app"
+    }
+  },
+  "authorization_responses": [
+    {
+      "status": 200,
+      "headers": {
+        "Cache-Control": "no-store",
+        "Gittodocs-Contract-Version": "0",
+        "X-Request-Id": "req-0001-1"
+      },
+      "body": {
+        "authorization_id": "dla_01JFD0TEST0000000000000001",
+        "issued_at": "2026-11-26T12:00:00Z",
+        "expires_at": "2026-11-26T12:05:00Z",
+        "release": {
+          "release_id": "rel_01JFD0TEST0000000000000020",
+          "product": "gittodocs-engine",
+          "version": "0.20.0",
+          "platform": "linux-amd64",
+          "status": "active"
+        },
+        "download": {
+          "method": "GET",
+          "url": "https://artifacts.example.invalid/releases/rel_01JFD0TEST0000000000000020/gittodocs-engine-0.20.0-linux-amd64.tar.gz?X-Amz-Expires=300&X-Amz-Signature=0123abcd",
+          "expires_at": "2026-11-26T12:05:00Z"
+        },
+        "entitlement": {
+          "license_status": "active",
+          "license_expires_at": "2027-01-01T00:00:00Z",
+          "features": [
+            "architecture.docs"
+          ]
+        }
+      }
+    }
+  ],
+  "download_responses": [],
+  "expected": {
+    "decision": "fail",
+    "exit_code": 26,
+    "error": "malformed_response",
+    "authorization_calls": 1,
+    "downloads": 0
+  },
+  "schema_invalid": true
+}

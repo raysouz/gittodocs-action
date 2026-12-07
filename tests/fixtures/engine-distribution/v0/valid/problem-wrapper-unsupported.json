@@ -1,0 +1,10 @@
+{
+  "schema": "Problem",
+  "instance": {
+    "type": "about:blank",
+    "title": "Wrapper not supported",
+    "status": 422,
+    "code": "wrapper_unsupported",
+    "min_wrapper_version": "1.0.0"
+  }
+}

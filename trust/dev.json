@@ -1,0 +1,6 @@
+{
+  "schema": "gittodocs.action.trust-store.v1",
+  "environment": "dev",
+  "_comment": "Operational DEV release signing keys (rehearsal keys only, OD-6). Empty until a DEV signing key is generated in KMS and its public key is reviewed: every manifest fails with unknown_signing_key. Test keys never belong here (tests use tests/fixtures).",
+  "keys": {}
+}
