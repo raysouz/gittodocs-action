@@ -1,13 +1,15 @@
 """Authorized download, verification and installation of the M1 engine (DIST-04-B/C/D).
 
 Implements the client rules of gittodocs.identity-licensing.engine-distribution.api.v0 (reference:
-gittodocs-contracts tests/support/reference_wrapper.py), with two deliberate, stricter deviations:
+gittodocs-contracts tests/support/reference_wrapper.py and `x-gittodocs-wrapper-policy`, pinned in
+tests/fixtures/engine-distribution/v0/SOURCE). The wrapper policy of the contract includes:
 
-* D-A1: a key whose prefix does not belong to the selected environment (e.g. a DEV key with
-  `environment: prod`) is refused locally, before any request: the key never reaches the other
-  environment. The contract scenario 29 expects the provider's 401 after one request.
-* D-A2: no cached-engine fallback when the API is unavailable (contract scenarios 13b/13c): every run
-  needs a fresh authorization, so a revoked key or release never runs again.
+* D-A1: the Action always selects one environment (default prod). A key whose environment segment that
+  deployment never accepts (dev -> `gtd_dev_`, prod -> `gtd_live_`; `gtd_test_` -> none) is refused
+  locally with the server outcome (unauthenticated, exit 21) and is never sent (scenario 29). A key
+  that passes this check is still authenticated and authorized by the server (scenario 29b).
+* D-A2: no cached-engine fallback when the API is unavailable (scenarios 13b/13c): every run needs a
+  fresh authorization, so a revoked key or release never runs again.
 
 Decision order:
   1. environment in {dev, prod} (before anything else; default prod, no fallback);
@@ -167,9 +169,9 @@ class Wrapper:
         if not config.KEY_RE.fullmatch(req.api_key):
             raise Stop(EXIT_UNAUTHENTICATED, "malformed_api_key")
         if not req.api_key.startswith(self.env.key_prefixes):
-            # D-A1: never send a key to an environment it does not belong to.
+            # D-A1: never send a key to an environment that does not accept it (test keys: none).
             raise Stop(EXIT_UNAUTHENTICATED, "unauthenticated",
-                       f"the API key does not belong to environment {self.env.name}")
+                       f"the API key is not accepted by the {self.env.name} deployment: nothing is requested")
         if self.env.endpoint is None:
             raise Stop(EXIT_DISTRIBUTION_UNAVAILABLE, "distribution_not_configured",
                        f"the {self.env.name} Distribution API is not published in this Action release")
@@ -238,6 +240,8 @@ class Wrapper:
                     self.log(f"distribution API {status} ({code}, request {request_id}): retrying in {wait}s")
                     self.sleep(wait)
                     continue
+                # D-A2: no cached engine is looked up; only a new authorization may start a run.
+                self.log("distribution API unavailable: a cached engine never replaces a new authorization")
                 raise Stop(EXIT_DISTRIBUTION_UNAVAILABLE, code, f"request {request_id}")
             if status == 401:
                 raise Stop(EXIT_UNAUTHENTICATED, code, f"invalid, expired or revoked API key (request {request_id})")

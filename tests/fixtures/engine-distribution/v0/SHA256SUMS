@@ -32,7 +32,7 @@ c0bbd073e6e8831b8c53d4a091e74fff1c298e99cb48ca92d5f59988db93147e  ./scenarios/10
 b6dd8c50d4edebb2510adae6cc0257f0bb2fc4aa9749750188e38766e51d3718  ./scenarios/12-invalid-signature.json
 22e23775683febcb55403df625e0fc6e1b02ffc6d1aeff30ef7d6c80a086e004  ./scenarios/12b-unknown-signing-key.json
 3c98c9f6a32f0c24c4fb86759ba4a445db26076793554ceb1a00780b5f09c8be  ./scenarios/13-transient-503-then-ok.json
-22d6ac46723d16a7f9ef2906ff635ddb8d9554e195ab95097d447846e9ba0136  ./scenarios/13b-unavailable-with-verified-cache.json
+aa2e7b6787f5d9814425a46ca073bc1d3b332bdc6415d1a10abdec972f28f4d8  ./scenarios/13b-unavailable-with-verified-cache.json
 f9c8d0eb9b9c002126687f8240a94ae07065b7393cb1b535bbfc1db35a7f8d85  ./scenarios/13c-unavailable-cache-not-for-latest.json
 790b5016884c5fdf9bf0530e5e5190d193af6f24e73c6167658dd406d325b7d8  ./scenarios/14-malformed-response.json
 11b4c331a48cefb77a336ee8b6e893cfea76588c4710b0540ea28a6b6d90f062  ./scenarios/14b-unknown-problem-code.json
@@ -54,7 +54,8 @@ b52348b6585a58de266a693e29041d4d1bac944f8d0e88681aa2e164241f2b79  ./scenarios/23
 004a5e7d75224c418703c8c5dbbcd99c953dc4bda005328e871d148beab88b84  ./scenarios/26-m2-product-not-entitled.json
 a47f56d5f1063e15e45853d9201a20d301464ac7631354be399a8bba36ada1ab  ./scenarios/27-unknown-product.json
 e30f02dae50c6fc087071f5503875c647036763c8ea3e2f2f8cf7dba27e346ca  ./scenarios/28-restricted-repository-scope.json
-d493a6fc53475e456c2b34d8c1fcdfdf9ccfdd516a992ee553bd06194298a939  ./scenarios/29-dev-key-on-production.json
+37f12231e4767467dc36330369432702ab1a84a31f55d576d08ea830ced31cbb  ./scenarios/29-dev-key-on-production.json
+ceef8aa23757022ae17d24edea163e79a6ba14791241fce6d567226b17930718  ./scenarios/29b-dev-key-on-production-server.json
 70a4e4eceeec8b29c355b83d55a3078b9a0d9e7f58432fecdf058863885cb28b  ./scenarios/30-execute-right-missing.json
 4fa5d52c4d617a5024b92016273b529e9c6052189489757c46422dfd1e2c1dd2  ./scenarios/31-cross-product-authorization.json
 db850d77075c5117abc48f5d258f170cdf6ad4292241cf66248b3126a8e921b9  ./scenarios/32-key-expiring-notice.json

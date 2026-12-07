@@ -471,9 +471,9 @@
   },
   "x-gittodocs-contract-id": "gittodocs.identity-licensing.engine-distribution.api.v0",
   "x-gittodocs-source": {
-    "commit": "382f50a5310a309be2a9e5246f8b01461b33deea",
+    "commit": "1fadc01921cf25ab5db2f60045a8185a2b1637e5",
     "path": "openapi/engine-distribution/v0/openapi.yaml",
     "repository": "raysouz/gittodocs-contracts",
-    "sha256": "7b550498330ff93b4a333839dc45d12be13fcbdbdd59299568ff1fac874a5459"
+    "sha256": "83e6d0ee03131b6020a13b97e0d7f502966645cbd2664d0d26bafaed7b1ab5a5"
   }
 }

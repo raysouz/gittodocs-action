@@ -1,5 +1,5 @@
 {
-  "description": "API unreachable; a cached engine of the same exact version verifies: run with a warning.",
+  "description": "API unreachable while a cached engine of the same exact version would verify (D-A2): the run fails with exit 25; a cache never stands in for a new authorization (revocation and expiry are server decisions).",
   "context": {
     "event": "push",
     "fork": false,
@@ -43,10 +43,11 @@
   ],
   "download_responses": [],
   "expected": {
-    "decision": "run",
-    "exit_code": 0,
+    "decision": "fail",
+    "exit_code": 25,
+    "error": "network_error",
     "authorization_calls": 3,
     "downloads": 0,
-    "log_contains": "cached engine verified"
+    "log_contains": "a cached engine never replaces a new authorization"
   }
 }

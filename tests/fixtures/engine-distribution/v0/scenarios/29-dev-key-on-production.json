@@ -1,9 +1,10 @@
 {
-  "description": "DEV key presented to the production deployment: the same 401 as an unknown key (no environment enumeration).",
+  "description": "DEV key with the wrapper environment set to prod (D-A1): refused locally with the server outcome (unauthenticated, exit 21) and never sent to the production deployment.",
   "context": {
     "event": "push",
     "fork": false,
     "api_key": "gtd_dev_abcdefghij234567_TESTsecretDoNotUseDEV0123456789abcdefghijkl",
+    "environment": "prod",
     "on_missing_key": "fail",
     "runner_platform": "linux-amd64",
     "wrapper_version": "1.0.0",
@@ -37,7 +38,8 @@
     "decision": "fail",
     "exit_code": 21,
     "error": "unauthenticated",
-    "authorization_calls": 1,
-    "downloads": 0
+    "authorization_calls": 0,
+    "downloads": 0,
+    "log_contains": "not accepted by the prod deployment"
   }
 }

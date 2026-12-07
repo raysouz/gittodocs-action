@@ -146,10 +146,17 @@ Errors show only the error code, the request id and the versions — never the k
 - **Forks:** `pull_request` runs from forks receive no secrets; the Action then skips (`skipped=true`).
   Avoid `pull_request_target` with this Action.
 
-## Contract deviations (stricter than `engine-distribution.api.v0`)
+## Contract parity (`engine-distribution.api.v0`)
 
-- **D-A1:** a key whose prefix does not belong to `environment` is refused locally, without sending it.
-- **D-A2:** no cached-engine fallback when the Distribution API is unavailable.
+The Action follows the client rules of the contract (`x-gittodocs-wrapper-policy`, gittodocs-contracts
+`1fadc01`, pinned in `tests/fixtures/engine-distribution/v0/SOURCE`) with no local deviation:
+
+- **D-A1:** a key whose environment segment the selected deployment never accepts (`dev` accepts only
+  `gtd_dev_`, `prod` only `gtd_live_`; synthetic `gtd_test_` keys are accepted by none) is refused locally
+  (exit `21`) without sending it (scenario 29). A key that passes this check is still authenticated and
+  authorized by the server (scenario 29b).
+- **D-A2:** no cached-engine fallback when the Distribution API is unavailable (exit `25`, scenarios 13b/13c).
+- Scenarios 26, 27 and 31 (other products) do not apply: this Action only requests `gittodocs-engine` (M1).
 
 ## Development
 

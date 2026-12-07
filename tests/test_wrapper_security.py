@@ -180,7 +180,8 @@ class WrapperSecurityTest(unittest.TestCase):
 
     def test_dev_and_prod_are_isolated_before_any_request(self):
         cases = {"DEV key on prod": ("prod", rk.KEY), "LIVE key on dev": ("dev", rk.LIVE_KEY),
-                 "TEST key on prod": ("prod", "gtd_test_abcdefghij234567_" + "T" * 43)}
+                 "TEST key on prod": ("prod", "gtd_test_abcdefghij234567_" + "T" * 43),
+                 "TEST key on dev": ("dev", "gtd_test_abcdefghij234567_" + "T" * 43)}
         for name, (environment, key) in cases.items():
             with self.subTest(name):
                 out, t = self.run_wrapper([self.good()], [], environment=environment, key=key)
@@ -234,6 +235,19 @@ class WrapperSecurityTest(unittest.TestCase):
         out, _ = self.run_wrapper([self.good()], [{"status": 200, "content": self.pkgs["linux-arm64"]}])
         self.assertNotIn("X-Amz-Signature", "\n".join(out.log))
         self.assertNotIn("https://", "\n".join(out.log))
+
+    def test_log_sanitizer_redacts_key_secret_and_urls(self):
+        # Direct check of the sanitizer every log line goes through (defense in depth).
+        req = Request(environment="dev", api_key=rk.KEY, engine_version=V, runner_platform="linux-arm64",
+                      on_missing_key="fail")
+        w = Wrapper(req, self.env(), ScriptedTransport([], []), openssl=OPENSSL)
+        secret = rk.KEY.split("_")[3]
+        w.log(f"key={rk.KEY} secret={secret} url=https://artifacts.example.invalid/a?X-Amz-Signature=abc")
+        line = w.out.log[-1]
+        for leaked in (rk.KEY, secret, "X-Amz-Signature", "https://"):
+            self.assertNotIn(leaked, line)
+        self.assertIn("***", line)
+        self.assertIn("<url redacted>", line)
 
     def test_server_text_with_urls_is_redacted(self):
         body = rk.authorization(self.man, self.sig, self.signer.key_id, V, "linux-arm64")
