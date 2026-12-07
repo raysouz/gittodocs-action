@@ -39,10 +39,15 @@ def contract_trust() -> dict:
 
 
 def test_environment(name: str, trust: dict | None = None, *, endpoint: str | None = TEST_ENDPOINT,
-                     hosts=(TEST_ARTIFACT_HOST,)) -> config.Environment:
-    """Test-only environment: the pinned prefixes of `name` with a TEST endpoint and TEST keys."""
+                     hosts=(TEST_ARTIFACT_HOST,), key_prefixes: tuple | None = None) -> config.Environment:
+    """Test-only environment: the pinned prefixes of `name` with a TEST endpoint and TEST keys.
+
+    `key_prefixes` overrides the pinned prefixes only to emulate the synthetic TEST deployment of the
+    contract scenarios (keys `gtd_test_`, accepted by no operational deployment).
+    """
     real = json.loads((ROOT / "config" / "environments.json").read_text())["environments"][name]
-    return config.Environment(name=name, endpoint=endpoint, key_prefixes=tuple(real["key_prefixes"]),
+    prefixes = tuple(real["key_prefixes"]) if key_prefixes is None else tuple(key_prefixes)
+    return config.Environment(name=name, endpoint=endpoint, key_prefixes=prefixes,
                               trust=dict(contract_trust() if trust is None else trust), artifact_hosts=tuple(hosts))
 
 

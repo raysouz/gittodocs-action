@@ -4,7 +4,7 @@
   "environments": {
     "dev": {
       "endpoint": null,
-      "key_prefixes": ["gtd_dev_", "gtd_test_"],
+      "key_prefixes": ["gtd_dev_"],
       "trust_store": "trust/dev.json",
       "artifact_hosts": []
     },
