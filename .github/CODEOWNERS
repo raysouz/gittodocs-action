@@ -1,0 +1,11 @@
+# CLOSEOUT-03 (K-14-1): owners of the distribution surface of the public Action. A CODEOWNERS file is not a
+# control by itself: review is enforced only by the active ruleset (governance/README.md), and with a single
+# maintainer the code owner review cannot be independent (K-14-4).
+*                 @raywall
+/.github/         @raywall
+/action.yml       @raywall
+/config/          @raywall
+/trust/           @raywall
+/src/             @raywall
+/scripts/         @raywall
+/governance/      @raywall

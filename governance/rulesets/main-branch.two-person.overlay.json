@@ -1,0 +1,8 @@
+{
+  "_comment": "Applied on top of main-branch.json only when a second maintainer with write access exists (K-14-4, DP-1). With a single maintainer these values make every merge impossible without a bypass actor, and a bypass actor is forbidden here.",
+  "pull_request": {
+    "required_approving_review_count": 1,
+    "require_code_owner_review": true,
+    "require_last_push_approval": true
+  }
+}
