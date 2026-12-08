@@ -8,7 +8,9 @@ The public `v1` tag is a human gate. Nothing below has been executed.
 2. DEV release signing key generated in KMS; its public key reviewed (key id `gtd-release-NNNN-NN`).
 3. A real M1 release published to the private DEV store, signed by that key.
 4. A real DEV API key issued for homologation (never committed, stored only as a GitHub secret).
-5. Production stays closed (ADR-0030 D-2): `prod.endpoint` and `trust/prod.json` remain empty for v1.0.0
+5. K-14-1: `python3 -I governance/verify_protection.py verify` exits 0 over a read-only snapshot taken after the
+   authorized activation of the rulesets and settings in `governance/README.md` (tags `v*` protected).
+6. Production stays closed (ADR-0030 D-2): `prod.endpoint` and `trust/prod.json` remain empty for v1.0.0
    unless a separate production decision says otherwise.
 
 ## Steps
